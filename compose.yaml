@@ -1,0 +1,57 @@
+services:
+
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: ledger
+      POSTGRES_USER: ledger
+      POSTGRES_PASSWORD: ledger
+    ports:
+      - "5432:5432"
+    volumes:
+      - ledger-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ledger -d ledger"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  ledger:
+    build:
+      context: .
+      dockerfile: ledger-service/Dockerfile
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/ledger
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      # The Java image has no curl, so bash asks the health endpoint directly.
+      test:
+        - CMD
+        - bash
+        - -c
+        - exec 3<>/dev/tcp/localhost/8080 && printf 'GET /actuator/health HTTP/1.0\r\n\r\n' >&3 && grep -q UP <&3
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  # Not started by "up". Run it with: docker compose run --rm load
+  load:
+    image: grafana/k6:latest
+    profiles: [load]
+    command: run /load/transfers.js
+    environment:
+      BASE_URL: http://ledger:8080/v1
+      VUS: ${VUS:-50}
+      DURATION: ${DURATION:-30s}
+    volumes:
+      - ./load:/load:ro
+    depends_on:
+      ledger:
+        condition: service_healthy
+
+volumes:
+  ledger-data:
