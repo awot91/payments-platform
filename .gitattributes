@@ -1,0 +1,4 @@
+# The Maven wrapper script only runs with Unix line endings, even when it is checked out on Windows.
+* text=auto
+mvnw text eol=lf
+*.cmd text eol=crlf
