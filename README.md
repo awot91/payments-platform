@@ -108,3 +108,7 @@ This sends random transfers between 100 accounts for 30 seconds, prints throughp
 - No holds, fees or currency conversion.
 
 Next: a reconciliation service, a fraud alert service fed by Kafka, and an AI assistant with read-only access to the ledger.
+
+## How it was built
+
+I used an AI coding assistant to help build this project.
