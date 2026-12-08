@@ -28,7 +28,7 @@ Then take the guided tour, which makes a payment, retries it, overdraws an accou
 ./demo.ps1
 ```
 
-`demo.ps1` runs in PowerShell on any system. To try the API by hand:
+`demo.ps1` runs in PowerShell on any system. Add `-ShowJson` to see every reply in full. To try the API by hand:
 
 ```bash
 curl -X POST http://localhost:8080/v1/accounts \

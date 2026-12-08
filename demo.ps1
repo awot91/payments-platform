@@ -1,5 +1,6 @@
 # A guided tour of the ledger. Start it first with: docker compose up --build --wait
-param([string] $BaseUrl = 'http://localhost:8080/v1')
+# Add -ShowJson to see the full body of every reply.
+param([string] $BaseUrl = 'http://localhost:8080/v1', [switch] $ShowJson)
 
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Net.Http
@@ -18,7 +19,8 @@ function Send([string] $Method, [string] $Path, [hashtable] $Body = @{}, [string
     }
     $response = $client.SendAsync($request).GetAwaiter().GetResult()
     $status = [int] $response.StatusCode
-    $reply = $response.Content.ReadAsStringAsync().GetAwaiter().GetResult() | ConvertFrom-Json
+    $json = $response.Content.ReadAsStringAsync().GetAwaiter().GetResult()
+    $reply = $json | ConvertFrom-Json
 
     $note = ''
     if ($reply.reason) { $note = " $($reply.reason)" }
@@ -26,6 +28,7 @@ function Send([string] $Method, [string] $Path, [hashtable] $Body = @{}, [string
         $note = ' (replayed: the stored answer, no money moved)'
     }
     Write-Host "$Method $Path -> $status$note"
+    if ($ShowJson) { Write-Host $json -ForegroundColor DarkGray }
     if ($status -ne $Expect) { throw "Expected $Expect but got $status" }
     return $reply
 }
