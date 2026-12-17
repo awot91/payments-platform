@@ -1,0 +1,39 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: maven
+      # "sh" because files committed from Windows lose their executable bit
+      - run: sh ./mvnw -B -ntp verify
+
+  # Proves that the one-command start, the demo and the load test in the README really work.
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose up --build --wait
+      - run: ./demo.ps1 -ShowJson
+        shell: pwsh
+      - run: docker compose run --rm load
+        env:
+          DURATION: 10s
+      - if: failure()
+        run: docker compose logs

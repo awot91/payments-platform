@@ -1,0 +1,34 @@
+spring:
+  application:
+    name: ledger-service
+
+  # Local defaults that match compose.yaml. Anywhere else, set SPRING_DATASOURCE_URL, _USERNAME and _PASSWORD.
+  datasource:
+    url: jdbc:postgresql://localhost:5432/ledger
+    username: ledger
+    password: ledger
+    hikari:
+      maximum-pool-size: 20
+      # Give up on a busy account after 3 seconds and answer 503, instead of piling up waiting requests.
+      connection-init-sql: SET lock_timeout = '3s'
+
+  # Handle each request on a virtual thread. The 20 database connections are then the real limit on parallel work.
+  threads:
+    virtual:
+      enabled: true
+
+  jackson:
+    deserialization:
+      # By default Jackson turns "amount": 10.50 into 10. In a payments API that has to be an error.
+      accept-float-as-int: false
+
+  # Report bad input as RFC 9457 problem details.
+  mvc:
+    problemdetails:
+      enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, metrics

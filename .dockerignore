@@ -1,0 +1,7 @@
+.git
+.github
+.idea
+**/target
+load
+*.md
+demo.ps1
